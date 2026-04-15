@@ -2,7 +2,7 @@ import requests
 import pandas as pd
 
 def get_batch_api_data(subject="python"):
-    url = f"https://openlibrary.org/subjects/{subject}.json?limit=50"
+    url = f"https://openlibrary.org/subjects/{subject}.json?limit=10"
     response = requests.get(url)
     data = response.json()
     

@@ -1,22 +1,17 @@
-# ingestion/realtime_source.py
 import requests
 import pandas as pd
 
-def fetch_live_crypto_snapshot():
+def fetch_live_weather():
     """
-    Fetches a single current snapshot of Bitcoin data.
+    Acts as our real-time source. Fetches current weather for London.
     """
-    url = "https://api.coincap.io/v2/assets/bitcoin"
+    url = "https://api.open-meteo.com/v1/forecast?latitude=-33.453654&longitude=-70.573846&current_weather=true"
     try:
-        response = requests.get(url)
-        response.raise_for_status() # Check for errors
-        data = response.json()['data']
-        
-        # Create a single-row DataFrame
-        df = pd.DataFrame([data])
-        
-        # Clean up: keep only what we need
-        return df[['symbol', 'priceUsd', 'supply', 'changePercent24Hr']]
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+        # Extract the 'current_weather' dictionary
+        data = response.json()['current_weather']
+        return pd.DataFrame([data])
     except Exception as e:
-        print(f"Error fetching real-time data: {e}")
-        return pd.DataFrame() # Return empty DF on failure
+        print(f"⚠️ Weather API failed: {e}")
+        return pd.DataFrame()
